@@ -92,7 +92,7 @@
       el("h1", { text: "Before you start" }),
       el("p", { html: "This is a listening test for a research project on audio effects (EQ, compression, distortion, " +
         "echo and reverb). You will hear short instrument notes and rate how similar different versions sound to a " +
-        "target. It takes about <b>15&ndash;20 minutes</b>." }),
+        "target. It takes about <b>10 minutes</b>." }),
       el("ul", {}, [
         el("li", { text: "Taking part is voluntary. You can stop at any time by closing this page; nothing is sent until you reach the last page, where your results are sent to us automatically." }),
         el("li", { text: "We do not collect your name, e-mail or any other information that identifies you. The results hold only your ratings, a random session code, your browser type and your answers to three short questions." }),
@@ -123,11 +123,10 @@
         "Below it are several versions of the same note, each processed by a different system that tried to reproduce " +
         "those effects." }),
       el("ul", {}, [
-        el("li", { html: "Listen to the Target and to <b>every</b> version. You can switch at any time; playback continues from the same point." }),
+        el("li", { html: "Listen to the Target and to <b>every</b> version. Each clip is 3 seconds long; play it again as often as you like." }),
         el("li", { html: "Rate how similar each version is to the Target, from 0 (completely different) to 100 (identical)." }),
-        el("li", { html: "One of the versions <b>is the Target itself</b>: please give it 100. Another is a deliberately muffled version." }),
         el("li", { text: "The loudness of all sounds has been equalised. Judge the effects, not the volume." }),
-        el("li", { html: "Keys: <kbd>T</kbd> Target, <kbd>1</kbd>&ndash;<kbd>8</kbd> versions, <kbd>Space</kbd> stop." })
+        el("li", { html: "Keys: <kbd>T</kbd> Target, <kbd>1</kbd>&ndash;<kbd>5</kbd> versions, <kbd>Space</kbd> stop." })
       ]),
       el("p", { text: "The first page is a practice page." }),
       el("div", { class: "actions" }, [el("button", { class: "primary", text: "Start practice", onclick: next })])
@@ -174,9 +173,6 @@
       rows.push(row); btns.push(b); auds.push(a);
     });
     nextBtn.addEventListener("click", function () {
-      var vals = codes.map(function (c) { return S.ratings[id][c]; });
-      if (Math.max.apply(null, vals) < 90 &&
-          !window.confirm("No version is rated near 100, but one of them is the Target itself. Continue anyway?")) return;
       S.seconds[id] = (S.seconds[id] || 0) + (Date.now() - t0) / 1000;
       next();
     });
