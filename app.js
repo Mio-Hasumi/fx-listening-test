@@ -57,7 +57,8 @@
   function makePlayer(src) {
     var a = new Audio(src);
     a.preload = "auto";
-    a.loop = true;
+    a.loop = false;  // play once; the button goes back to "Play" at the end
+    a.addEventListener("ended", function () { if (current === a) stopAll(); try { a.currentTime = 0; } catch (e) {} });
     players.push(a);
     return a;
   }
