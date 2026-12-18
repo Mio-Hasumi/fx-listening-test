@@ -1,4 +1,4 @@
-/* MUSHRA-style listening test. No server: results are downloaded as a JSON file at the end.
+/* MUSHRA-style listening test. Results are posted to a Google Form at the end (submit.js); download is the fallback.
    Progress is kept in localStorage, so a reload continues where the listener left off. */
 (function () {
   "use strict";
@@ -94,8 +94,8 @@
         "echo and reverb). You will hear short instrument notes and rate how similar different versions sound to a " +
         "target. It takes about <b>15&ndash;20 minutes</b>." }),
       el("ul", {}, [
-        el("li", { text: "Taking part is voluntary. You can stop at any time by closing this page; nothing is kept unless you send us the results file at the end." }),
-        el("li", { text: "We do not collect your name, e-mail or any other information that identifies you. The results file holds only your ratings, a random session code and your answers to three short questions." }),
+        el("li", { text: "Taking part is voluntary. You can stop at any time by closing this page; nothing is sent until you reach the last page, where your results are sent to us automatically." }),
+        el("li", { text: "We do not collect your name, e-mail or any other information that identifies you. The results hold only your ratings, a random session code, your browser type and your answers to three short questions." }),
         el("li", { text: "The anonymous results will be used for academic publication." }),
         el("li", { text: "Please use headphones in a quiet room. Keep the volume moderate." })
       ]),
@@ -233,19 +233,38 @@
     var a = el("a", { href: URL.createObjectURL(blob), download: "fx-listening-" + S.session.slice(0, 8) + ".json" });
     document.body.appendChild(a); a.click(); a.remove();
   }
+  // Automatic upload to a Google Form (submit.js sets window.SUBMIT = {url, field}).
+  // With mode "no-cors" the browser cannot read the reply, so a network error is the only failure we see.
+  function upload(cb) {
+    var U = window.SUBMIT;
+    if (!U || !U.url) { cb(false); return; }
+    var body = new URLSearchParams();
+    body.append(U.field, JSON.stringify(JSON.parse(results())));
+    fetch(U.url, { method: "POST", mode: "no-cors", body: body })
+      .then(function () { S.sent = true; save(); cb(true); }, function () { cb(false); });
+  }
   function done() {
-    setTimeout(download, 300);
     var ta = el("textarea", { readonly: "readonly" });
     ta.value = results();
+    var status = el("p", { text: "Sending your results..." });
+    var backup = el("div", { style: "display:none" }, [
+      el("p", { html: "Automatic sending did not work. Please click <b>Download</b> and send the file " +
+        "(fx-listening-" + S.session.slice(0, 8) + ".json) to the person who gave you this test." }),
+      el("div", { class: "actions", style: "justify-content:center" }, [el("button", { text: "Download", onclick: download })]),
+      el("p", { class: "muted", text: "If the download does not work either, copy the text below and send it instead." }),
+      ta
+    ]);
+    function show(ok) {
+      if (ok) { status.innerHTML = "<b>Your results were sent automatically.</b> You can close this page."; }
+      else { status.textContent = ""; backup.style.display = ""; }
+    }
+    if (S.sent) show(true); else setTimeout(function () { upload(show); }, 200);
     return el("div", { class: "card done" }, [
       el("h1", { text: "Thank you!" }),
-      el("p", { html: "Your browser should have downloaded a file named <b>fx-listening-" + S.session.slice(0, 8) +
-        ".json</b>. Please send that file to the person who gave you this test." }),
-      el("div", { class: "actions", style: "justify-content:center" }, [el("button", { text: "Download again", onclick: download })]),
-      el("p", { class: "muted", text: "If the download did not work, copy the text below and send it instead." }),
-      ta,
+      status,
+      backup,
       el("div", { class: "actions", style: "justify-content:center" }, [el("button", { text: "Start over (new listener)", onclick: function () {
-        if (window.confirm("Clear this session from this browser? Make sure the results file was sent first.")) { localStorage.removeItem(KEY); location.reload(); }
+        if (window.confirm("Clear this session from this browser?")) { localStorage.removeItem(KEY); location.reload(); }
       } })])
     ]);
   }

@@ -1,0 +1,1 @@
+window.SUBMIT = { url: "", field: "" };
