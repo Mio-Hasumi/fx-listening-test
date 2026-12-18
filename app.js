@@ -64,9 +64,8 @@
   }
   function toggle(a, btn, onFirst) {
     if (current === a) { stopAll(); return; }
-    var t = current ? current.currentTime : 0;
     stopAll();
-    try { a.currentTime = t; } catch (e) {}
+    try { a.currentTime = 0; } catch (e) {}  // always play the whole clip from the start
     a.play();
     current = a;
     btn.classList.add("on");
