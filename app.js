@@ -35,7 +35,9 @@
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
   if (!S || S.version !== T.version) {
     var train = T.pages.filter(function (p) { return p.training; });
-    var rest = shuffle(T.pages.filter(function (p) { return !p.training; }));
+    var slots = {};   // one page per slot, picked at random
+    T.pages.forEach(function (p) { if (!p.training) (slots[p.slot] = slots[p.slot] || []).push(p); });
+    var rest = shuffle(Object.keys(slots).map(function (k) { return shuffle(slots[k])[0]; }));
     var order = train.concat(rest).map(function (p) { return p.id; });
     var stim = {};
     T.pages.forEach(function (p) { stim[p.id] = shuffle(p.stimuli); });
